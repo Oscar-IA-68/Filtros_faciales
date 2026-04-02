@@ -1,6 +1,11 @@
 import os
 import cv2
 
+try:
+	from dotenv import load_dotenv
+except ImportError:
+	load_dotenv = None
+
 from camera_manager import CamaraManager
 from face_detector import FaceDetector
 from filters.filter_Pipeline import FilterPipeline
@@ -73,7 +78,11 @@ def toggle_filter(pipeline: FilterPipeline, name: str) -> None:
 
 
 def main():
-	ip_url = os.getenv("IP_CAM_URL", "http://192.168.1.188:8080/video")
+	# Cargar configuración local desde .env si python-dotenv está disponible.
+	if load_dotenv is not None:
+		load_dotenv()
+
+	ip_url = os.getenv("IP_CAM_URL", "").strip() or None
 
 	cam = CamaraManager(ip_url=ip_url)
 	detector = FaceDetector(False, 1, True, 0.5, 0.5)
